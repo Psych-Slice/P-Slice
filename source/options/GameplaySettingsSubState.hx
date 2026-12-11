@@ -131,7 +131,13 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 		option.changeValue = 0.1;
 		addOption(option);
 
-		
+		// HR-Slice HUD visibility switches. Each element can be toggled separately.
+		addOption(new Option('Show Health Bar', 'Show or hide the health bar during gameplay.', 'showHealthBar', BOOL));
+		addOption(new Option('Show Health Icons', 'Show or hide the player and opponent health icons.', 'showHealthIcons', BOOL));
+		addOption(new Option('Show Score Text', 'Show or hide score, misses and accuracy text.', 'showScoreText', BOOL));
+		addOption(new Option('Show Time Bar', 'Show or hide the song progress bar.', 'showTimeBar', BOOL));
+		addOption(new Option('Show Time Text', 'Show or hide the timer or song name above the time bar.', 'showTimeText', BOOL));
+		addOption(new Option('Show Botplay Label', 'Show or hide the BOTPLAY indicator without disabling Botplay.', 'showBotplayText', BOOL));
 
 		super();
 	}
