@@ -412,6 +412,7 @@ class PauseSubState extends MusicBeatSubstate
 					if (PlayState.practiceLoopStart < 0 || loopEnd <= PlayState.practiceLoopStart + 250)
 					{
 						practiceText.text = 'SET LOOP START FIRST; END MUST BE AT LEAST 250MS LATER';
+						practiceText.updateHitbox();
 						practiceText.x = FlxG.width - (practiceText.width + 20);
 					}
 					else
@@ -510,6 +511,7 @@ class PauseSubState extends MusicBeatSubstate
 		if (PlayState.practiceLoopEnd >= 0)
 			status += ' | B ' + FlxStringUtil.formatTime(Std.int(PlayState.practiceLoopEnd / 1000), false);
 		practiceText.text = status;
+		practiceText.updateHitbox();
 		practiceText.x = FlxG.width - (practiceText.width + 20);
 	}
 
