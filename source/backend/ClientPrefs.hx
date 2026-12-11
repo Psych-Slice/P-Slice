@@ -48,6 +48,13 @@ import states.InitState;
 	public var framerate:Int = 60;
 	public var camZooms:Bool = true;
 	public var hideHud:Bool = false;
+	// HR-Slice: independently configurable gameplay HUD elements.
+	public var showHealthBar:Bool = true;
+	public var showHealthIcons:Bool = true;
+	public var showScoreText:Bool = true;
+	public var showTimeBar:Bool = true;
+	public var showTimeText:Bool = true;
+	public var showBotplayText:Bool = true;
 
 	public var vsliceMobileControls:Bool = false;
 	public var vsliceFreeplayColors:Bool = true;
