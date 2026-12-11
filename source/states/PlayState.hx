@@ -358,6 +358,12 @@ class PlayState extends MusicBeatState
 
 		GameOverSubstate.resetVariables();
 		songName = Paths.formatToSongPath(SONG.song);
+		if (practiceLoopSong != songName)
+		{
+			practiceLoopStart = -1;
+			practiceLoopEnd = -1;
+			practiceLoopSong = songName;
+		}
 		if (SONG.stage == null || SONG.stage.length < 1)
 			SONG.stage = StageData.vanillaSongStage(Paths.formatToSongPath(Song.loadedSongName));
 
@@ -503,7 +509,8 @@ class PlayState extends MusicBeatState
 		timeTxt.scrollFactor.set();
 		timeTxt.alpha = 0;
 		timeTxt.borderSize = 2;
-		timeTxt.visible = updateTime = showTime;
+		updateTime = showTime;
+		timeTxt.visible = showTime && ClientPrefs.data.showTimeText;
 		if (ClientPrefs.data.downScroll)
 			timeTxt.y = FlxG.height - 44;
 		if (ClientPrefs.data.timeBarType == 'Song Name')
@@ -513,7 +520,7 @@ class PlayState extends MusicBeatState
 		timeBar.scrollFactor.set();
 		timeBar.screenCenter(X);
 		timeBar.alpha = 0;
-		timeBar.visible = showTime;
+		timeBar.visible = showTime && ClientPrefs.data.showTimeBar;
 		uiGroup.add(timeBar);
 		uiGroup.add(timeTxt);
 
@@ -560,20 +567,20 @@ class PlayState extends MusicBeatState
 		healthBar.screenCenter(X);
 		healthBar.leftToRight = false;
 		healthBar.scrollFactor.set();
-		healthBar.visible = !ClientPrefs.data.hideHud;
+		healthBar.visible = !ClientPrefs.data.hideHud && ClientPrefs.data.showHealthBar;
 		healthBar.alpha = ClientPrefs.data.healthBarAlpha;
 		reloadHealthBarColors();
 		uiGroup.add(healthBar);
 
 		iconP1 = new HealthIcon(boyfriend.healthIcon, true);
 		iconP1.y = healthBar.y - 75;
-		iconP1.visible = !ClientPrefs.data.hideHud;
+		iconP1.visible = !ClientPrefs.data.hideHud && ClientPrefs.data.showHealthIcons;
 		iconP1.alpha = ClientPrefs.data.healthBarAlpha;
 		uiGroup.add(iconP1);
 
 		iconP2 = new HealthIcon(dad.healthIcon, false);
 		iconP2.y = healthBar.y - 75;
-		iconP2.visible = !ClientPrefs.data.hideHud;
+		iconP2.visible = !ClientPrefs.data.hideHud && ClientPrefs.data.showHealthIcons;
 		iconP2.alpha = ClientPrefs.data.healthBarAlpha;
 		uiGroup.add(iconP2);
 
@@ -581,7 +588,7 @@ class PlayState extends MusicBeatState
 		scoreTxt.setFormat(Paths.font("vcr.ttf"), 20, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		scoreTxt.scrollFactor.set();
 		scoreTxt.borderSize = 1.25;
-		scoreTxt.visible = !ClientPrefs.data.hideHud;
+		scoreTxt.visible = !ClientPrefs.data.hideHud && ClientPrefs.data.showScoreText;
 		updateScore(false);
 		uiGroup.add(scoreTxt);
 
@@ -589,7 +596,7 @@ class PlayState extends MusicBeatState
 		botplayTxt.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		botplayTxt.scrollFactor.set();
 		botplayTxt.borderSize = 1.25;
-		botplayTxt.visible = cpuControlled;
+		botplayTxt.visible = cpuControlled && !ClientPrefs.data.hideHud && ClientPrefs.data.showBotplayText;
 		uiGroup.add(botplayTxt);
 		if (ClientPrefs.data.downScroll)
 			botplayTxt.y = healthBar.y + 70;
@@ -1060,6 +1067,11 @@ class PlayState extends MusicBeatState
 	public var countdownGo:FlxSprite;
 
 	public static var startOnTime:Float = 0;
+
+	// HR-Slice practice loop markers (milliseconds, relative to the chart start).
+	public static var practiceLoopStart:Float = -1;
+	public static var practiceLoopEnd:Float = -1;
+	private static var practiceLoopSong:String = "";
 
 	function cacheCountdown()
 	{
@@ -2014,6 +2026,16 @@ override public function update(elapsed:Float)
 
 		if (ClientPrefs.data.timeBarType != 'Song Name')
 			timeTxt.text = FlxStringUtil.formatTime(secondsTotal, false);
+	}
+
+	// Practice loop: restart cleanly at marker A when playback reaches marker B.
+	// Resetting the state regenerates notes that were already consumed before A.
+	if (practiceMode && practiceLoopStart >= 0 && practiceLoopEnd > practiceLoopStart
+		&& Conductor.songPosition - Conductor.offset >= practiceLoopEnd)
+	{
+		startOnTime = practiceLoopStart;
+		PauseSubState.restartSong(true);
+		return;
 	}
 
 	if (camZooming)
