@@ -89,6 +89,15 @@ class PauseSubState extends MusicBeatSubstate
 		}
 		else if (PlayState.instance.practiceMode && !PlayState.instance.startingSong)
 			menuItemsOG.insert(3, 'Skip Time');
+
+		if (!inVid && PlayState.instance.practiceMode && !PlayState.instance.startingSong)
+		{
+			var loopIndex:Int = menuItemsOG.indexOf('Skip Time');
+			if (loopIndex < 0) loopIndex = 2;
+			menuItemsOG.insert(loopIndex + 1, 'Set Loop Start');
+			menuItemsOG.insert(loopIndex + 2, 'Set Loop End');
+			menuItemsOG.insert(loopIndex + 3, 'Clear Practice Loop');
+		}
 		if (inVid)
 		{
 			menuItems = ['Resume', cutscene_resetTxt, cutscene_skipTxt, 'Options', 'Exit to menu'];
@@ -156,6 +165,7 @@ class PauseSubState extends MusicBeatSubstate
 		practiceText.updateHitbox();
 		practiceText.visible = PlayState.instance.practiceMode;
 		add(practiceText);
+		updatePracticeStatus();
 
 		var chartingText:FlxText = new FlxText(20, 15 + 101, 0, Language.getPhrase("Charting Mode").toUpperCase(), 32);
 		chartingText.scrollFactor.set();
@@ -393,6 +403,26 @@ class PauseSubState extends MusicBeatSubstate
 				case "Leave Charting Mode":
 					restartSong();
 					PlayState.chartingMode = false;
+				case 'Set Loop Start':
+					PlayState.practiceLoopStart = Math.max(0, Conductor.songPosition - Conductor.offset);
+					PlayState.practiceLoopEnd = -1;
+					updatePracticeStatus();
+				case 'Set Loop End':
+					var loopEnd:Float = Math.max(0, Conductor.songPosition - Conductor.offset);
+					if (PlayState.practiceLoopStart < 0 || loopEnd <= PlayState.practiceLoopStart + 250)
+					{
+						practiceText.text = 'SET LOOP START FIRST; END MUST BE AT LEAST 250MS LATER';
+						practiceText.x = FlxG.width - (practiceText.width + 20);
+					}
+					else
+					{
+						PlayState.practiceLoopEnd = loopEnd;
+						updatePracticeStatus();
+					}
+				case 'Clear Practice Loop':
+					PlayState.practiceLoopStart = -1;
+					PlayState.practiceLoopEnd = -1;
+					updatePracticeStatus();
 				case 'Skip Time':
 					if (curTime < Conductor.songPosition)
 					{
@@ -416,7 +446,8 @@ class PauseSubState extends MusicBeatSubstate
 				case 'Toggle Botplay':
 					PlayState.instance.cpuControlled = !PlayState.instance.cpuControlled;
 					PlayState.changedDifficulty = true;
-					PlayState.instance.botplayTxt.visible = PlayState.instance.cpuControlled;
+					PlayState.instance.botplayTxt.visible = PlayState.instance.cpuControlled
+						&& !ClientPrefs.data.hideHud && ClientPrefs.data.showBotplayText;
 					PlayState.instance.botplayTxt.alpha = 1;
 					PlayState.instance.botplaySine = 0;
 				case 'Options':
@@ -469,6 +500,17 @@ class PauseSubState extends MusicBeatSubstate
 					}
 			}
 		}
+	}
+
+	function updatePracticeStatus():Void
+	{
+		var status:String = Language.getPhrase('Practice Mode').toUpperCase();
+		if (PlayState.practiceLoopStart >= 0)
+			status += ' | A ' + FlxStringUtil.formatTime(Std.int(PlayState.practiceLoopStart / 1000), false);
+		if (PlayState.practiceLoopEnd >= 0)
+			status += ' | B ' + FlxStringUtil.formatTime(Std.int(PlayState.practiceLoopEnd / 1000), false);
+		practiceText.text = status;
+		practiceText.x = FlxG.width - (practiceText.width + 20);
 	}
 
 	function deleteSkipTimeText()
