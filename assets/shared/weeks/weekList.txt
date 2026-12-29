@@ -6,7 +6,6 @@ week4
 week5
 week6
 week7
-weekend1
 weekend1-bf
 week1-erect
 week2-erect
@@ -22,3 +21,4 @@ week4-pico
 week5-pico
 week6-pico
 week7-pico
+weekend1
